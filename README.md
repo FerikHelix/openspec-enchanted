@@ -6,7 +6,7 @@ An [OpenSpec](https://github.com/Fission-AI/OpenSpec) workflow schema that exten
 
 **Status: early.** Tested with OpenSpec CLI 2.4.2 and Claude Code on one real change: a tier M feature in a new project, from proposal to archive. Two subagents worked in parallel, and the separate reviewer found one serious bug that the tests had missed.
 
-That run was done by the same session that wrote the schema, so it says little about how well an agent new to it follows the instructions. Not tested yet: tiers S and L, a blocked review, and other agents. Feedback is welcome.
+That run was done by the same session that wrote the schema. Agents new to it have so far been tested on planning only: in one run each, they picked the right tier for a small, a medium, and a risky change, and wrote complete plans. Not tested yet: implementing and reviewing tiers S and L, a blocked review, and other agents. See [tests](tests/README.md). Feedback is welcome.
 
 ## Workflow
 
