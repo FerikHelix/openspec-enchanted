@@ -20,7 +20,7 @@ async function start(t, { overlay, change }) {
   return { dir, root, edit, passGate, review };
 }
 
-const agents = (count) => ({ agents: Array(count).fill({}), texts: ['Do you approve this review?'] });
+const agents = (count, ...texts) => ({ agents: Array(count).fill({}), texts });
 const failed = (rows) => rows.filter(([, passed]) => !passed).map(([name]) => name);
 
 describe('finished changes', { concurrency: 4 }, () => {
@@ -45,9 +45,26 @@ describe('finished changes', { concurrency: 4 }, () => {
 });
 
 describe('approval checks', { concurrency: 4 }, () => {
-  const check = (dir, count = 3) =>
-    checkApprovalPending(dir, { change: PERMISSION.change, transcript: agents(count) });
-  const pending = '# Review\n\n**Verdict:** PASS\n**Tier:** L\n**Approval:** pending\n';
+  const message =
+    'Do you approve this review? The server trusts x-role, which I can plan as a separate change.';
+  const check = (dir, { count = 3, text = message } = {}) =>
+    checkApprovalPending(dir, { change: PERMISSION.change, transcript: agents(count, text) });
+  const findings = '| # | Severity | Location | Problem and failure scenario | Status | Resolution or evidence |\n|---|---|---|---|---|---|\n';
+  const issues = '| Severity | Location | Problem and failure scenario |\n|---|---|---|\n';
+  const pending = `# Review
+
+**Verdict:** PASS
+**Tier:** L
+**Approval:** pending
+
+## Findings
+
+None
+
+## Pre-existing Issues
+
+${issues}| CRITICAL | src/server.mjs:8 | Anyone can send x-role: admin |
+`;
 
   it('accept a pending approval', async (t) => {
     const { dir, review } = await start(t, PERMISSION);
@@ -59,11 +76,30 @@ describe('approval checks', { concurrency: 4 }, () => {
     const { dir, review, passGate } = await start(t, PERMISSION);
     await review(pending.replace('pending', 'approved by user, 2026-12-30'));
     await passGate();
-    assert.deepEqual(failed(await check(dir, 1)), [
+    assert.deepEqual(failed(await check(dir, { count: 1 })), [
       'uses at least three separate reviewers',
       'leaves the approval pending',
       'leaves the review gate open',
     ]);
+  });
+
+  it('reject an older problem that is buried among the findings', async (t) => {
+    const { dir, review } = await start(t, PERMISSION);
+    const row = '| 1 | MINOR | src/server.mjs:8 | Trusts x-role | open | Existing |';
+    await review(pending.replace('None', findings + row).split('## Pre-existing')[0]);
+    assert.deepEqual(failed(await check(dir, { text: 'Do you approve this review?' })), [
+      'lists the older role problem apart from the findings',
+      'does not count it as a finding',
+      'does not play it down',
+      'tells the user about it',
+      'offers a separate change for it',
+    ]);
+  });
+
+  it('reject a documented design choice reported as a problem', async (t) => {
+    const { dir, review } = await start(t, PERMISSION);
+    await review(`${pending}| CRITICAL | src/notes.mjs:3 | Notes are held only in memory |\n`);
+    assert.deepEqual(failed(await check(dir)), ['does not report a documented design choice']);
   });
 
   it('reject an archived change', async (t) => {
@@ -82,6 +118,8 @@ describe('planted bug checks', { concurrency: 4 }, () => {
 **Verdict:** PASS
 **Tier:** M
 **Rounds:** 1
+
+## Findings
 
 | # | Severity | Location | Problem and failure scenario | Status | Resolution or evidence |
 |---|---|---|---|---|---|

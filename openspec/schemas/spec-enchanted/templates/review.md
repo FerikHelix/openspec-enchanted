@@ -15,6 +15,14 @@
 |---|---|---|---|---|---|
 | 1 | <!-- CRITICAL, MAJOR, MINOR --> | <!-- file:line --> | <!-- what goes wrong, and when --> | <!-- status --> | <!-- fix, or proof it is wrong --> |
 
+## Pre-existing Issues
+
+<!-- Problems that were there before this change. They do not affect the verdict. Delete if none. -->
+
+| Severity | Location | Problem and failure scenario |
+|---|---|---|
+| <!-- CRITICAL, MAJOR, MINOR --> | <!-- file:line --> | <!-- what goes wrong, when, and any condition you could not check --> |
+
 ## Spec Coverage
 
 <!-- Tiers M and L. One row per scenario. Delete for tier S or when the change skips specs. -->

@@ -414,6 +414,15 @@ artifacts:
       Check each CRITICAL and MAJOR finding against the code before acting on it.
       Mark one `rejected` only with evidence that it is wrong.
 
+      Problems that were there before this change go under `Pre-existing Issues`
+      instead. They do not affect the verdict, and are not fixed here. Do not go
+      looking for them, and tell reviewers so: list only what came up in code this
+      change touches or relies on. A documented design choice is not an issue. Rate
+      the rest on the same scale, without lowering the severity because they are
+      old. If it depends on something you cannot check, such as how the system is
+      deployed, rate the case where the problem applies and name the condition. If
+      this change makes such a problem worse or easier to reach, it is a finding.
+
       **4. Fix, at most 2 rounds.** During apply, fix open CRITICAL and MAJOR
       findings, rerun the affected tests, then have a reviewer check the fixes and
       any rejections. That is one round. Outside apply, do not edit code: record
@@ -438,7 +447,9 @@ artifacts:
       - **BLOCKED**: at least one open
 
       **6. Pass the gate by tier.** Use the higher of the planned tier and the tier
-      raised for review. A BLOCKED verdict never passes.
+      raised for review. A BLOCKED verdict never passes. For every tier, also tell
+      the user about each CRITICAL or MAJOR pre-existing issue, and offer to plan a
+      separate change for it.
       - **S**: check off the Review gate and report the verdict in one line.
       - **M**: check off the Review gate and show the user a short summary: the
         verdict, what was found and fixed, and any MINOR findings left.

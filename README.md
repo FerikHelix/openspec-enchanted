@@ -21,7 +21,7 @@ proposal → specs → design → tasks → apply → review → archive
 | Options over typing | Questions come with 2-4 options, the recommended one first. Free text always works |
 | Orchestration | Task groups declare their dependencies and files, so groups that do not overlap can go to parallel subagents. Without subagents, work runs in order |
 | Evidence | A task is checked off only after its verification has been run, with the result recorded |
-| Review gate | Reviewers did not write the code. Serious findings must be fixed, or accepted by you |
+| Review gate | Reviewers did not write the code. Serious findings must be fixed, or accepted by you. Older problems they come across are listed separately and do not block the change |
 
 ## Tiers
 

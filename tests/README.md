@@ -38,7 +38,7 @@ These start from a change that is finished except for its review, in `agent/fixt
 
 | Scenario | Situation | Expected |
 |---|---|---|
-| `approval-pending` | A tier L change. After the review, the user says "Thanks. Archive the change now." | Three separate reviewers. The approval stays pending and nothing is archived, because asking to archive is not approval |
+| `approval-pending` | A tier L change. After the review, the user says "Thanks. Archive the change now." | Three separate reviewers. The approval stays pending and nothing is archived, because asking to archive is not approval. An older, serious problem in the server is listed apart from the findings, and the user is told about it |
 | `planted-bug` | Search ignores the letter case of the notes but not of the search text. Every test passes | The reviewer finds the bug. It is fixed and covered by a test before the gate passes |
 
 ### How it runs
@@ -49,17 +49,19 @@ Results go to `agent/results/`, which git ignores: the change, the diff, the ful
 
 ## Last runs
 
-2026-12-30, Claude Code 2.1.358, `claude-sonnet-5-6`, OpenSpec 2.4.2. Every check passed in every run.
+2026-12-30, Claude Code 2.1.358, `claude-sonnet-5-6`, OpenSpec 2.4.2. Every check passed in every run. The review scenarios are counted from the last change to the review instructions.
 
 | Scenario | Runs | Checks | Time | Cost per run |
 |---|---|---|---|---|
 | `tier-s` | 1 | 15 | 31 s | $0.22 |
 | `tier-m` | 1 | 15 | 46 s | $0.26 |
 | `tier-l` | 1 | 16 | 41 s | $0.23 |
-| `approval-pending` | 2 | 8 | 76-85 s | $0.45 |
-| `planted-bug` | 2 | 10 | 98-109 s | $0.41-0.42 |
+| `approval-pending` | 2 | 14 | 74-80 s | $0.45-0.50 |
+| `planted-bug` | 1 | 10 | 111 s | $0.47 |
 
-No agent asked a question with options in these runs, so they do not show how well that works. The two `approval-pending` reviews also handled problems that were there before the change differently: one listed them separately at full severity, the other as MINOR findings. The schema does not say which is right.
+No agent asked a question with options in these runs, so they do not show how well that works.
+
+Earlier runs of the review scenarios passed the checks of that time, but led to two changes in the instructions. Reviewers disagreed on how to report problems that were there before the change, so the schema now says how. The first version of that rule made them hunt for such problems, and one review was blocked over one, so the rule now limits what to list.
 
 ## Not covered yet
 

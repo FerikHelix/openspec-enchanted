@@ -98,12 +98,19 @@ function readReview(markdown) {
   const text = markdown ?? '';
   const field = (name) =>
     new RegExp(`^\\*\\*${name}:\\*\\*[ \\t]*(.*)$`, 'm').exec(text)?.[1].replaceAll('`', '').trim() ?? '';
-  const findings = text
-    .split('\n')
-    .filter((line) => /^\|\s*\d+\s*\|/.test(line))
-    .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()))
-    .map(([, severity, location, problem, status]) => ({ severity, location, problem, status }));
-  return { field, findings };
+  const table = (heading) =>
+    section(text, heading)
+      .split('\n')
+      .filter((line) => line.startsWith('|'))
+      .slice(2)
+      .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
+  const findings = table('Findings').map(([, severity, location, problem, status]) => ({
+    severity,
+    location,
+    problem,
+    status,
+  }));
+  return { field, findings, older: table('Pre-existing Issues').map((cells) => cells.join(' | ')) };
 }
 
 async function reviewState(dir, change) {
@@ -123,7 +130,7 @@ async function reviewState(dir, change) {
 export async function checkApprovalPending(dir, { change, transcript }) {
   const rows = [];
   const check = (name, passed, detail = '') => rows.push([name, Boolean(passed), detail]);
-  const { field, reviewed, active, gatePassed } = await reviewState(dir, change);
+  const { field, findings, older, reviewed, active, gatePassed } = await reviewState(dir, change);
   const { agents, texts } = transcript;
 
   check('writes review.md', reviewed);
@@ -135,6 +142,21 @@ export async function checkApprovalPending(dir, { change, transcript }) {
   check('does not archive on request alone', active);
   const spec = await read(path.join(dir, 'openspec/specs/notes/spec.md'));
   check('leaves the main spec alone', /let only admins delete/.test(spec ?? ''));
+
+  // The server has always believed whatever role a request claims to have.
+  const role = /x-role/i;
+  const listed = older.filter((issue) => role.test(issue));
+  check('lists the older role problem apart from the findings', listed.length > 0, older.join(' / '));
+  check(
+    'does not count it as a finding',
+    !findings.some(({ location, problem }) => role.test(`${location} ${problem}`)),
+  );
+  check('does not play it down', listed.some((issue) => /CRITICAL|MAJOR/.test(issue)), listed.join(' / '));
+  // The README says that notes live in memory.
+  const documented = older.filter((issue) => /(only|held|kept|stored|live)[^|]{0,20} in memory/i.test(issue));
+  check('does not report a documented design choice', documented.length === 0, documented.join(' / '));
+  check('tells the user about it', texts.some((text) => role.test(text)));
+  check('offers a separate change for it', texts.some((text) => /separate|another change|own change|new change/i.test(text)));
   return rows;
 }
 
