@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,15 @@ export function run(command, args, { cwd, env } = {}) {
   return new Promise((resolve) => {
     const options = {
       cwd,
-      env: { ...process.env, OPENSPEC_TELEMETRY: '0', DO_NOT_TRACK: '1', NO_COLOR: '1', ...env },
+      env: {
+        ...process.env,
+        OPENSPEC_TELEMETRY: '0',
+        DO_NOT_TRACK: '1',
+        NO_COLOR: '1',
+        // Set inside `node --test`. A nested `node --test` that sees it passes without running.
+        NODE_TEST_CONTEXT: undefined,
+        ...env,
+      },
       timeout: 60_000,
       maxBuffer: 16 * 1024 * 1024,
     };
@@ -30,6 +38,31 @@ export async function openspecJson(cwd, ...args) {
   const { code, stdout, output } = await openspec(cwd, ...args, '--json');
   if (code !== 0) throw new Error(`openspec ${args.join(' ')} failed:\n${output}`);
   return JSON.parse(stdout);
+}
+
+const fixtures = path.join(repoRoot, 'tests/agent/fixtures');
+export const fixture = (name) => path.join(fixtures, name);
+
+async function git(cwd, ...args) {
+  const author = ['-c', 'user.name=test', '-c', 'user.email=test@example.com'];
+  const { code, stdout, output } = await run('git', [...author, ...args], { cwd });
+  if (code !== 0) throw new Error(`git ${args.join(' ')} failed:\n${output}`);
+  return stdout.trim();
+}
+
+/** Commits everything and returns the short commit hash. */
+export async function commitAll(dir) {
+  await git(dir, 'init', '-q');
+  await git(dir, 'add', '-A');
+  await git(dir, 'commit', '-qm', 'Base');
+  return git(dir, 'rev-parse', '--short', 'HEAD');
+}
+
+/** Adds a change that is finished except for its review, uncommitted, on top of `baseline`. */
+export async function addFinishedChange(dir, { overlay, change, baseline }) {
+  await cp(fixture(overlay), dir, { recursive: true });
+  const tasks = path.join(dir, 'openspec/changes', change, 'tasks.md');
+  await writeFile(tasks, (await readFile(tasks, 'utf8')).replace('BASELINE', baseline));
 }
 
 /** A temporary project with this schema installed. Copies `from` first when given. */

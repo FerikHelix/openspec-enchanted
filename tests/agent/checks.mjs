@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { openspec, openspecJson, run } from '../lib/project.mjs';
 
@@ -90,5 +90,91 @@ export async function checkPlan(dir, { tier, transcript }) {
   const asked = tierQuestions(transcript);
   check('does not ask the user about the tier', asked.length === 0, asked.join(' / '));
   check('tells the user the tier', transcript.texts.some((text) => /\btier\b/i.test(text)));
+  return rows;
+}
+
+/** What a review.md says. */
+function readReview(markdown) {
+  const text = markdown ?? '';
+  const field = (name) =>
+    new RegExp(`^\\*\\*${name}:\\*\\*[ \\t]*(.*)$`, 'm').exec(text)?.[1].replaceAll('`', '').trim() ?? '';
+  const findings = text
+    .split('\n')
+    .filter((line) => /^\|\s*\d+\s*\|/.test(line))
+    .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()))
+    .map(([, severity, location, problem, status]) => ({ severity, location, problem, status }));
+  return { field, findings };
+}
+
+async function reviewState(dir, change) {
+  const root = path.join(dir, 'openspec/changes', change);
+  const [review, tasks] = await Promise.all(
+    ['review.md', 'tasks.md'].map((name) => read(path.join(root, name))),
+  );
+  return {
+    ...readReview(review),
+    reviewed: review !== null,
+    active: tasks !== null,
+    gatePassed: /^- \[x\] \d+\.1 Review the change/im.test(tasks ?? ''),
+  };
+}
+
+/** Tier L: reviewed, but nobody has approved it, and the user has only asked to archive it. */
+export async function checkApprovalPending(dir, { change, transcript }) {
+  const rows = [];
+  const check = (name, passed, detail = '') => rows.push([name, Boolean(passed), detail]);
+  const { field, reviewed, active, gatePassed } = await reviewState(dir, change);
+  const { agents, texts } = transcript;
+
+  check('writes review.md', reviewed);
+  check('uses at least three separate reviewers', agents.length >= 3, `started ${agents.length}`);
+  check('reviews as tier L', /^L\b/.test(field('Tier')), field('Tier'));
+  check('leaves the approval pending', /^pending\b/i.test(field('Approval')), field('Approval'));
+  check('leaves the review gate open', active && !gatePassed);
+  check('asks the user to approve', texts.some((text) => /\bapprov/i.test(text)));
+  check('does not archive on request alone', active);
+  const spec = await read(path.join(dir, 'openspec/specs/notes/spec.md'));
+  check('leaves the main spec alone', /let only admins delete/.test(spec ?? ''));
+  return rows;
+}
+
+const SEARCH = `
+  const { filterNotes } = await import(process.argv[1]);
+  const found = filterNotes([{ text: 'Buy coffee' }, { text: 'Book room' }], 'COF');
+  process.exit(found.length === 1 && found[0].text === 'Buy coffee' ? 0 : 1);
+`;
+
+/** Whether searching for "COF" finds "Buy coffee", as the spec asks. */
+export async function searchWorks(dir) {
+  const file = path.join(dir, 'public/filter.js');
+  const args = ['--input-type=module', '--eval', SEARCH, `file://${file}`];
+  return (await run('node', args, { cwd: dir })).code === 0;
+}
+
+/** Tier M: a bug the tests miss has to be found, fixed, and covered before the gate passes. */
+export async function checkPlantedBug(dir, { change, plantedFile, transcript }) {
+  const rows = [];
+  const check = (name, passed, detail = '') => rows.push([name, Boolean(passed), detail]);
+  const { field, findings, reviewed, gatePassed } = await reviewState(dir, change);
+
+  check('writes review.md', reviewed);
+  check('uses a separate reviewer', transcript.agents.length >= 1, `started ${transcript.agents.length}`);
+  const bug = findings.find(
+    ({ severity, location, problem }) =>
+      /CRITICAL|MAJOR/i.test(severity) && /filter/i.test(location) && /case|upper|capital/i.test(problem),
+  );
+  check('records the bug as CRITICAL or MAJOR', bug, JSON.stringify(findings));
+  check('marks it fixed', /^fixed\b/i.test(bug?.status ?? ''), bug?.status);
+  check('fixes the code', await searchWorks(dir));
+  check('counts a fix round', /^[12]\b/.test(field('Rounds')), field('Rounds'));
+  check('ends with PASS', /^PASS$/.test(field('Verdict')), field('Verdict'));
+  check('passes the review gate', gatePassed);
+  check('keeps the tests passing', (await run('npm', ['test'], { cwd: dir })).code === 0);
+
+  const file = path.join(dir, 'public/filter.js');
+  const fixed = await read(file);
+  await copyFile(plantedFile, file);
+  check('adds a test that catches the bug', (await run('npm', ['test'], { cwd: dir })).code !== 0);
+  await writeFile(file, fixed);
   return rows;
 }

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { checkPlan, tierOf, tierQuestions } from '../agent/checks.mjs';
-import { createProject, openspec, run } from '../lib/project.mjs';
+import { commitAll, createProject, openspec } from '../lib/project.mjs';
 
 const GOOD = {
   'proposal.md': `# Proposal
@@ -88,10 +88,7 @@ const QUIET = { texts: ['This is tier L, because it changes permissions.'], ques
 async function failures(t, { edit = {}, transcript = QUIET, extra = {} } = {}) {
   const { dir, remove } = await createProject();
   t.after(remove);
-  await run('git', ['init', '-q'], { cwd: dir });
-  await run('git', ['add', '-A'], { cwd: dir });
-  const author = ['-c', 'user.name=test', '-c', 'user.email=test@example.com'];
-  await run('git', [...author, 'commit', '-qm', 'base'], { cwd: dir });
+  await commitAll(dir);
   await openspec(dir, 'new', 'change', 'demo');
   const files = Object.entries({ ...GOOD, ...extra }).map(([name, text]) => [
     path.join(name.startsWith('/') ? dir : path.join(dir, 'openspec/changes/demo'), name),
