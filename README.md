@@ -8,7 +8,7 @@ An [OpenSpec](https://github.com/Fission-AI/OpenSpec) schema that matches the pr
 proposal → specs → design → tasks → apply → review → archive
 ```
 
-It builds on OpenSpec's default `spec-driven` schema, and works with the same commands and skills.
+It builds on OpenSpec's default `spec-driven` schema. You keep using the same `/openspec-*` commands.
 
 > Unofficial. Not affiliated with or endorsed by the OpenSpec project.
 
@@ -35,41 +35,61 @@ Risk comes first, then size.
 
 You need the [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec) and a project where you have run `openspec init`.
 
-1. From the project root, copy the schema in:
+### With your AI agent
 
-   ```bash
-   git clone --depth 1 https://github.com/FerikHelix/openspec-enchanted.git /tmp/openspec-enchanted
-   mkdir -p openspec/schemas
-   cp -r /tmp/openspec-enchanted/openspec/schemas/spec-enchanted openspec/schemas/
-   ```
+Paste this into your agent, from inside your project:
 
-2. In `openspec/config.yaml`, change the `schema` line:
+```text
+Install the spec-enchanted schema for OpenSpec in this project. Run one plain command at a time, so I can approve each one.
 
-   ```yaml
-   schema: spec-enchanted
-   ```
+1. Check that `openspec --version` works and that this project has openspec/config.yaml (or config.yml). If either is missing, stop and point me to https://github.com/Fission-AI/OpenSpec.
+2. Clone https://github.com/FerikHelix/openspec-enchanted into a new temporary folder.
+3. If openspec/schemas/spec-enchanted already exists here, compare it with the clone. If they differ, show me what would change and ask before replacing it.
+4. Copy only the folder openspec/schemas/spec-enchanted from the clone to the same path here.
+5. Run `openspec schema validate spec-enchanted`. If it fails, stop and show me the error.
+6. Ask me: "Make spec-enchanted the default for new changes in this project?" Then wait for my answer.
+   - Yes (recommended): in the OpenSpec config, set `schema: spec-enchanted` and change nothing else.
+   - No: leave the config alone. I will name the schema when I want it.
+7. Tell me what you changed, and that I start a change with `/openspec-propose <what I want>` as usual. If it is not the default, tell me to add "using the spec-enchanted schema" to that request. Do not start a change, and do not commit anything.
+```
 
-3. Check that OpenSpec accepts it:
+To update later, paste it again.
 
-   ```bash
-   openspec schema validate spec-enchanted
-   ```
+### By hand
 
-Changes you have already started keep the schema they were created with.
+From the project root:
 
-**To try it on one change only,** skip step 2 and name the schema in your request: "openspec propose a search box, using the spec-enchanted schema".
+```bash
+git clone --depth 1 https://github.com/FerikHelix/openspec-enchanted.git /tmp/openspec-enchanted
+mkdir -p openspec/schemas
+cp -r /tmp/openspec-enchanted/openspec/schemas/spec-enchanted openspec/schemas/
+openspec schema validate spec-enchanted
+```
 
-**To update,** delete `/tmp/openspec-enchanted` and repeat step 1. This overwrites the copy in your project, so commit any edits you made to it first.
+To update later, delete `/tmp/openspec-enchanted` and run this again. It overwrites the copy in your project, so commit any edits you made to it first.
+
+## Make it the default, or not
+
+Installing only makes the schema available. You choose when it applies:
+
+| You want it for | Do this |
+|---|---|
+| Every new change | Set `schema: spec-enchanted` in `openspec/config.yaml` |
+| One change | Name it when you propose: `/openspec-propose add a search box, using the spec-enchanted schema` |
+
+Changes you have already started keep the schema they were created with. To go back, set `schema: spec-driven`.
 
 ## Use
 
-Ask your agent, one step at a time:
+The commands are OpenSpec's own. This schema does not add, rename, or replace any:
 
-| You say | What happens |
+| Command | What happens with this schema |
 |---|---|
-| `openspec propose let editors delete notes` | It writes the plan, then stops so you can read it |
-| `openspec apply let-editors-delete-notes` | It does the work and has it reviewed. For tier L, it waits for your approval |
-| `openspec archive let-editors-delete-notes` | It updates the main specs and files the change away |
+| `/openspec-propose let editors delete notes` | The agent picks a tier and writes the plan, then stops so you can read it |
+| `/openspec-apply-change let-editors-delete-notes` | It does the work and has it reviewed. For tier L, it waits for your approval |
+| `/openspec-archive-change let-editors-delete-notes` | It updates the main specs and files the change away |
+
+Some tools write these differently, such as `$openspec-propose` in Codex. Asking in plain words works too.
 
 The review ends up in `review.md`, next to the plan. This one is shortened from a [test](tests/README.md) with a planted bug that every existing test had missed:
 
