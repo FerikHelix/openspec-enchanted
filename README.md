@@ -17,7 +17,7 @@ proposal → specs → design → tasks → apply → review → archive
 | Added to the default | What it does |
 |---|---|
 | Project context | On the first change, the agent scans the project (or asks, if it is empty), shows you a draft, and saves it to `openspec/config.yaml` once you approve |
-| Tiers | Every change is S, M, or L, judged by risk first and size second |
+| Tiers | The agent rates every change S, M, or L, by risk first and size second, and tells you why. You are not asked to choose, but you can override it |
 | Options over typing | Questions come with 2-4 options, the recommended one first. Free text always works |
 | Orchestration | Task groups declare their dependencies and files, so groups that do not overlap can go to parallel subagents. Without subagents, work runs in order |
 | Evidence | A task is checked off only after its verification has been run, with the result recorded |

@@ -49,7 +49,10 @@ artifacts:
 
       **Step 2 - Tier**
 
-      Pick the tier from risk first, then size. The highest matching row wins.
+      Pick the tier yourself, from risk first, then size. The highest matching row
+      wins; when unsure between two, take the higher. Do not ask the user to choose
+      or confirm it. Tell them the tier and the reason in one line, and use another
+      tier if they ask for it.
 
       | Tier | When |
       |---|---|
@@ -63,7 +66,7 @@ artifacts:
       **Step 3 - Questions**
 
       Inspect the code first, then ask only what it cannot answer and what would
-      change scope, behavior, or tier. Include the tier for confirmation.
+      change scope or behavior. If nothing qualifies, ask nothing.
       - Offer 2-4 concrete options per question. Put the recommended one first,
         labelled "(Recommended)", with a one-line reason. State each option's
         trade-off.
@@ -492,11 +495,15 @@ apply:
     If a group fails, fix it or send it back once with the error. If it fails
     again, stop and ask the user.
 
-    **5. Watch the tier.** Pause if the work needs a new dependency, a capability the
-    proposal does not list, changes well beyond the planned files, or anything that
-    matches a higher tier. Ask, recommended option first: raise the tier and update
-    the artifacts, cut back to the original scope, or split out a new change. Never
-    absorb the extra scope silently.
+    **5. Watch the tier and scope.** If the work turns out to match a higher tier,
+    raise it yourself: update the tier and reason in proposal.md, bring design.md up
+    to that tier's depth, and tell the user in one line. Never lower a tier on your
+    own.
+
+    Pause if the work needs a new dependency, a capability the proposal does not
+    list, or changes well beyond the planned files. Ask, recommended option first:
+    extend the scope and update the artifacts, cut back to the original scope, or
+    split out a new change. Never absorb the extra scope silently.
 
     **6. Review gate.** When every other task is checked, run
     `openspec instructions review --change "<name>" --json` (append `--store "<id>"`
