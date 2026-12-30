@@ -5,7 +5,7 @@
 **Approval:** <!-- not required (S, M), or for L: pending / approved by user, <date> -->
 **Rounds:** <!-- fix rounds used, 0-2 -->
 **Independent:** <!-- yes, or no if the implementer also reviewed -->
-**Reviewed:** <!-- baseline -> commit or working tree, plus anything left out -->
+**Reviewed:** <!-- baseline -> commit or working tree, plus anything left out or changed after the reviewer's last look -->
 
 ## Findings
 

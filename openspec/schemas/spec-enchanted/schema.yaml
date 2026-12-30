@@ -416,6 +416,14 @@ artifacts:
       any rejections. That is one round. Outside apply, do not edit code: record
       the findings with verdict BLOCKED and tell the user to resume apply.
 
+      Changes made after the reviewer's last look:
+      - Application code, configuration, dependencies, or migrations: have a
+        reviewer check them before setting the verdict. This does not use up a
+        round if it only covers fixes for MINOR findings.
+      - Only tests, or wording in the specs and design: no new check is needed, as
+        long as no test gets weaker and no required behavior changes. List them
+        under `Reviewed` in review.md.
+
       If a CRITICAL or MAJOR finding is still open after 2 rounds, stop and ask
       about each one, recommended option first: fix it another way, accept the
       risk, or change the plan. Only the user can accept a risk. Record their

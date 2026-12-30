@@ -4,7 +4,9 @@ An [OpenSpec](https://github.com/Fission-AI/OpenSpec) workflow schema that exten
 
 > Unofficial. Not affiliated with or endorsed by the OpenSpec project.
 
-**Status: early.** The schema validates and a full change lifecycle has been run through the OpenSpec CLI (2.4.2). How well real agents follow the instructions has not been tested yet. Feedback is welcome.
+**Status: early.** Tested with OpenSpec CLI 2.4.2 and Claude Code on one real change: a tier M feature in a new project, from proposal to archive. Two subagents worked in parallel, and the separate reviewer found one serious bug that the tests had missed.
+
+That run was done by the same session that wrote the schema, so it says little about how well an agent new to it follows the instructions. Not tested yet: tiers S and L, a blocked review, and other agents. Feedback is welcome.
 
 ## Workflow
 
