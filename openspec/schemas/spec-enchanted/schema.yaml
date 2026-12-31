@@ -70,6 +70,11 @@ artifacts:
       - Offer 2-4 concrete options per question. Put the recommended one first,
         labelled "(Recommended)", with a one-line reason. State each option's
         trade-off.
+      - For a visual UI choice with 2-4 credible options, you may create a quick
+        self-contained HTML preview in a temp file: variants side by side, with
+        a short trade-off under each. Open it and ask the user to pick. Do not
+        start an app server or add dependencies just for the preview; fall back
+        to text options when previewing is impractical.
       - Use the agent's structured question tool if it has one; otherwise print
         numbered options the user can answer briefly, such as `1a 2b`.
       - Ask in one batch of at most 4. Always accept a free-text answer, and use
@@ -246,8 +251,9 @@ artifacts:
 
       When a technical choice is open and would be costly to reverse, ask the
       user before writing: 2-4 options, the recommended one first with its reason,
-      free text always accepted. Settle cheap, reversible choices yourself and
-      record them under Decisions.
+      free text always accepted. For a visual UI choice, use the temp-file HTML
+      preview from the proposal question rules when it helps. Settle cheap,
+      reversible choices yourself and record them under Decisions.
 
       Sections:
       - **Context**: Only the current state and constraints needed to explain the approach. Reference the proposal for motivation instead of restating it (e.g., "See proposal.md - Why").

@@ -50,7 +50,10 @@ Install the spec-enchanted schema for OpenSpec in this project. Run one plain co
 6. Ask me: "Make spec-enchanted the default for new changes in this project?" Then wait for my answer.
    - Yes (recommended): in the OpenSpec config, set `schema: spec-enchanted` and change nothing else.
    - No: leave the config alone. I will name the schema when I want it.
-7. Tell me what you changed, and that I start a change with `/openspec-propose <what I want>` as usual. If it is not the default, tell me to add "using the spec-enchanted schema" to that request. Do not start a change, and do not commit anything.
+7. Ask me: "Also install spec-enchanted for every project on this machine and make it the default for every `openspec init`?" Tell me this overrides OpenSpec's built-in `spec-driven` schema for every project that uses it without its own schema copy. Then wait for my answer.
+   - Yes: copy the schema into the OpenSpec user schemas folder (`$XDG_DATA_HOME/openspec/schemas` if set, otherwise `~/.local/share/openspec/schemas` on Linux/macOS, or `%LOCALAPPDATA%\openspec\schemas` on Windows) as both `spec-enchanted` and `spec-driven`. If either folder already exists and differs, show me what would change and ask before replacing it. Validate both names.
+   - No: skip this.
+8. Tell me what you changed, and that I start a change with `/openspec-propose <what I want>` as usual. If it is not the default, tell me to add "using the spec-enchanted schema" to that request. Do not start a change, and do not commit anything.
 ```
 
 To update later, paste it again.
