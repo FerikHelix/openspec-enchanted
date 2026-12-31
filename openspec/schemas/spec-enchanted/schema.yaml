@@ -481,7 +481,10 @@ apply:
 
     **1. Baseline.** If `Baseline` in tasks.md says `not started`, replace it
     before any edit with the current commit hash plus any files that already have
-    uncommitted changes. Without git, write `no git`. On resume, leave it alone.
+    uncommitted changes. If this folder is not a git repository, ask the user:
+    "Do you want me to init git here?" Wait for the answer. If yes, run `git init`
+    and commit the current files as the baseline, then record that commit hash.
+    If no, write `no git`. On resume, leave it alone.
 
     **2. Choose how to run.** Read the tier in proposal.md and the plan line under
     each group.
